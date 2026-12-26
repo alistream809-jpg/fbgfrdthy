@@ -1,0 +1,17 @@
+name: Build MotionX
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with: { version: '6.8.1', arch: win64_msvc2022_64 }
+      - run: cmake -B build
+      - run: cmake --build build --config Release
+      - run: |
+          mkdir dist
+          copy build/Release/MotionX.exe dist
+          windeployqt dist/MotionX.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: MotionX-windows, path: dist }
